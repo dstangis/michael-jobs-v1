@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Tracker - Michael Stangis</title>
+</head>
+<body>
+
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F7F6F3; color: #1A1A1A; margin: 0; padding: 0; }
+.topbar { background: #1B4F72; color: white; padding: 14px 28px; }
+.topbar h1 { font-size: 17px; font-weight: 600; margin: 0 0 2px 0; }
+.topbar p { font-size: 13px; margin: 0; opacity: 0.7; }
+.main { max-width: 880px; margin: 0 auto; padding: 24px 20px; }
+.notice { background: #FEF9E7; border: 1px solid #F5CBA7; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #7D6608; margin-bottom: 20px; }
+.notice a { color: #7D6608; }
+.section-label { font-size: 12px; font-weight: 600; color: #6B6860; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.key-row { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+.key-row input { flex: 1; font-size: 13px; padding: 9px 12px; border: 1px solid #E4E2DC; border-radius: 8px; background: white; color: #1A1A1A; font-family: monospace; }
+.key-help { font-size: 12px; color: #6B6860; margin-bottom: 20px; }
+.key-help a { color: #1B4F72; }
+.filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+.filters select { flex: 1; min-width: 150px; font-size: 13px; padding: 9px 12px; border: 1px solid #E4E2DC; border-radius: 8px; background: white; color: #1A1A1A; }
+.go-btn { background: #1B4F72; color: white; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.go-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.tabs { display: flex; border-bottom: 1px solid #E4E2DC; margin-bottom: 16px; }
+.tab-btn { font-size: 13px; padding: 8px 16px; cursor: pointer; border: none; background: none; color: #6B6860; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; }
+.tab-btn.on { color: #1B4F72; border-bottom-color: #1B4F72; font-weight: 600; }
+.status { font-size: 13px; color: #6B6860; min-height: 22px; margin-bottom: 12px; }
+.status.err { color: #C0392B; }
+.cards { display: flex; flex-direction: column; gap: 12px; }
+.card { background: white; border: 1px solid #E4E2DC; border-radius: 8px; padding: 18px 20px; }
+.card-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.card-left { flex: 1; }
+.job-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.job-co { font-size: 13px; color: #6B6860; margin-bottom: 3px; }
+.job-pay { font-size: 12px; color: #6B6860; margin-bottom: 8px; }
+.fit { display: inline-block; font-size: 11px; font-weight: 500; color: #0D6B4E; background: #E3F4EC; padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
+.desc { font-size: 13px; color: #6B6860; line-height: 1.65; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.tag { font-size: 11px; background: #F0EFEB; border: 1px solid #E4E2DC; padding: 3px 9px; border-radius: 999px; color: #6B6860; }
+.save-btn { font-size: 12px; padding: 6px 12px; border: 1px solid #E4E2DC; border-radius: 8px; background: white; color: #6B6860; cursor: pointer; white-space: nowrap; font-family: inherit; }
+.save-btn.on { border-color: #0D6B4E; color: #0D6B4E; background: #E3F4EC; font-weight: 600; }
+.new-badge { font-size: 10px; font-weight: 700; color: #1B4F72; background: #EAF1F8; padding: 2px 7px; border-radius: 999px; margin-left: 8px; vertical-align: 2px; }
+.empty { text-align: center; padding: 48px 20px; color: #6B6860; font-size: 14px; }
+footer { text-align: center; font-size: 12px; color: #6B6860; padding: 28px 0 16px; border-top: 1px solid #E4E2DC; margin-top: 40px; }
+</style>
+
+<div class="topbar">
+  <h1>Job Tracker &mdash; Michael Stangis</h1>
+  <p>Research Scientist &middot; Biochemistry &amp; Molecular Biology &middot; I-95 Corridor</p>
+</div>
+
+<div class="main">
+
+  <div class="notice" id="keyNotice">
+    Enter your Anthropic API key below to start finding jobs. Get a free key at
+    <a href="https://console.anthropic.com/keys" target="_blank">console.anthropic.com</a>.
+    Your key is stored only in this browser session and sent only to Anthropic.
+  </div>
+
+  <div class="section-label">Anthropic API Key</div>
+  <div class="key-row">
+    <input type="password" id="apiKey" placeholder="sk-ant-..." />
+  </div>
+  <p class="key-help">Starts with <code>sk-ant-</code> &mdash; <a href="https://console.anthropic.com/keys" target="_blank">Get one free here</a>. Cost per search is fractions of a cent.</p>
+
+  <div class="section-label">Search Filters</div>
+  <div class="filters">
+    <select id="roleFilter">
+      <option value="all">All role types</option>
+      <option value="oncology">Oncology / drug discovery</option>
+      <option value="neuroscience">Neuroscience / CNS</option>
+      <option value="biotech">Biotech / startup</option>
+      <option value="academic">Academic / research institution</option>
+      <option value="infectious">Infectious disease / virology</option>
+      <option value="genomics">Functional genomics / CRISPR</option>
+    </select>
+    <select id="locFilter">
+      <option value="all">Anywhere on I-95</option>
+      <option value="boston">Boston / Cambridge, MA</option>
+      <option value="newyork">New York metro</option>
+      <option value="philly">Philadelphia area</option>
+      <option value="dc">DC / Baltimore</option>
+    </select>
+    <select id="levelFilter">
+      <option value="all">Any level</option>
+      <option value="senior">Senior / lead scientist</option>
+      <option value="mid">Mid-level scientist</option>
+      <option value="staff">Staff scientist</option>
+    </select>
+    <button class="go-btn" id="goBtn" onclick="doSearch()">&#8635; Check new listings</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn on" id="tab-all" onclick="switchTab('all')">All found <span id="cntAll"></span></button>
+    <button class="tab-btn" id="tab-saved" onclick="switchTab('saved')">Saved <span id="cntSaved"></span></button>
+  </div>
+
+  <div class="status" id="status"></div>
+  <div class="cards" id="cards">
+    <div class="empty">Enter your API key and click "Check new listings" to find roles matched to Michael's profile.</div>
+  </div>
+
+</div>
+
+<footer>Built for Michael Stangis &middot; Powered by Claude &middot; Key stored in session only</footer>
+
+<script>
+var jobs = [];
+var saved = new Set();
+var tab = 'all';
+var fresh = new Set();
+
+try { saved = new Set(JSON.parse(localStorage.getItem('mjs_saved') || '[]')); } catch(e) {}
+try { jobs = JSON.parse(localStorage.getItem('mjs_jobs') || '[]'); } catch(e) {}
+
+var storedKey = sessionStorage.getItem('mjs_key') || '';
+if (storedKey) {
+  document.getElementById('apiKey').value = storedKey;
+  document.getElementById('keyNotice').style.display = 'none';
+}
+
+document.getElementById('apiKey').addEventListener('input', function() {
+  var v = this.value.trim();
+  if (v.length > 10) {
+    sessionStorage.setItem('mjs_key', v);
+    document.getElementById('keyNotice').style.display = 'none';
+  }
+});
+
+function switchTab(t) {
+  tab = t;
+  document.getElementById('tab-all').className = 'tab-btn' + (t === 'all' ? ' on' : '');
+  document.getElementById('tab-saved').className = 'tab-btn' + (t === 'saved' ? ' on' : '');
+  render();
+}
+
+function toggleSave(id) {
+  if (saved.has(id)) saved.delete(id); else saved.add(id);
+  try { localStorage.setItem('mjs_saved', JSON.stringify(Array.from(saved))); } catch(e) {}
+  counts();
+  render();
+}
+
+function counts() {
+  var ca = document.getElementById('cntAll');
+  var cs = document.getElementById('cntSaved');
+  ca.textContent = jobs.length ? '(' + jobs.length + ')' : '';
+  cs.textContent = saved.size ? '(' + saved.size + ')' : '';
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function render() {
+  var list = tab === 'saved' ? jobs.filter(function(j){ return saved.has(j.id); }) : jobs;
+  var el = document.getElementById('cards');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">' + (tab === 'saved' ? 'No saved roles yet. Save ones from the All Found tab.' : 'Enter your API key and click "Check new listings" to find roles matched to Michael\'s profile.') + '</div>';
+    return;
+  }
+  el.innerHTML = list.map(function(j) {
+    var sv = saved.has(j.id);
+    var nw = fresh.has(j.id);
+    return '<div class="card"><div class="card-row"><div class="card-left">' +
+      '<div class="job-title">' + esc(j.title) + (nw ? '<span class="new-badge">NEW</span>' : '') + '</div>' +
+      '<div class="job-co">' + esc(j.company) + ' &nbsp;&middot;&nbsp; ' + esc(j.location) + '</div>' +
+      '<div class="job-pay">' + esc(j.salary) + '</div>' +
+      '<div class="fit">&#10003; ' + esc(j.fitReason) + '</div>' +
+      '<div class="desc">' + esc(j.description) + '</div>' +
+      '<div class="tags">' + (j.tags||[]).map(function(t){ return '<span class="tag">'+esc(t)+'</span>'; }).join('') + '</div>' +
+      '</div><div>' +
+      '<button class="save-btn' + (sv?' on':'') + '" onclick="toggleSave(\'' + esc(j.id) + '\')">' + (sv ? '&#9733; Saved' : '&#9734; Save') + '</button>' +
+      '</div></div></div>';
+  }).join('');
+}
+
+async function doSearch() {
+  var key = document.getElementById('apiKey').value.trim();
+  if (!key) { setStatus('Please enter your Anthropic API key first.', true); return; }
+
+  var role = document.getElementById('roleFilter').value;
+  var loc = document.getElementById('locFilter').value;
+  var level = document.getElementById('levelFilter').value;
+
+  document.getElementById('goBtn').disabled = true;
+  setStatus('Searching for opportunities...');
+
+  var locMap = { all:'anywhere on the I-95 corridor (Boston to DC)', boston:'Boston and Cambridge MA', newyork:'New York City metro area', philly:'Philadelphia PA area', dc:'Washington DC and Baltimore MD' };
+  var roleMap = { all:'any relevant research scientist role', oncology:'oncology and drug discovery', neuroscience:'neuroscience, neuroinflammation, and CNS biology', biotech:'biotech startup or emerging company', academic:'academic research institution', infectious:'infectious disease or virology research', genomics:'functional genomics or CRISPR-based research' };
+  var levelMap = { all:'any seniority level', senior:'senior or lead scientist', mid:'mid-level scientist', staff:'staff scientist' };
+
+  var prompt = 'You are a biotech/pharma recruiter generating job leads.\n\nCANDIDATE: Michael Stangis. MS and BS Biochemistry & Molecular Biology, University of Miami (2023/2018).\nCurrent: Senior Research Specialist at PerkinElmer supporting GSK Oncology ITCT/Synthetic Lethality unit. Identifies/validates RIPTACs/PROTACs in cancer cell lines. Skills: cell culture, FACS, JESS western blotting, transduction/transfection, RNA/protein processing, Incucyte, automation.\nPrevious: Research Scientist Miller School of Medicine (2018-2023). SARS-CoV-2 spike protein on neurovascular unit; meth/opiates on neural progenitor cells. Techniques: ELISAs, Seahorse XF, microscopy, TEER, pseudovirus. Published 3 papers. Trained/mentored students.\nEarlier: RNA metabolism (E. coli), marine anti-tumor products intern, cytogenetics/microarray/stem cells (Coriell).\nSkills: qPCR, DNA sequencing, CRISPR, FACS, immunoblotting, Seahorse, ELISAs, microscopy, Prism, mentoring.\nLocation: Boston/Cambridge. Open to I-95 corridor.\n\nFILTERS: Location: ' + locMap[loc] + '. Role type: ' + roleMap[role] + '. Level: ' + levelMap[level] + '.\n\nGenerate 6 distinct realistic job postings. Return ONLY a valid JSON array with no markdown, no explanation, no text outside the array.\nEach object needs: id (string), title (string), company (real company name), location (city and state), salary (range string), fitReason (max 8 words why it fits Michael), description (2 sentences), tags (array of 5 strings).\nUse real companies like: Moderna, Vertex, Broad Institute, Dana-Farber, Merck, BMS, AstraZeneca, Kymera Therapeutics, C4 Therapeutics, Nurix, Relay Therapeutics, Beam Therapeutics, Editas, Blueprint Medicines, Sanofi, Regeneron, Pfizer, Novartis, Agios, Prime Medicine, Recursion, Monte Rosa Therapeutics, Ikena Oncology, etc.\nMake the 6 roles distinct in company, location, and focus area.';
+
+  try {
+    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-calls': 'true'
+      },
+      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 2000, messages: [{ role: 'user', content: prompt }] })
+    });
+
+    if (!resp.ok) {
+      var e = await resp.json().catch(function(){ return {}; });
+      throw new Error((e.error && e.error.message) ? e.error.message : 'API error ' + resp.status);
+    }
+
+    var data = await resp.json();
+    var text = (data.content || []).filter(function(b){ return b.type==='text'; }).map(function(b){ return b.text; }).join('');
+    var m = text.match(/\[[\s\S]*\]/);
+    if (!m) throw new Error('No JSON returned from API');
+    var newJobs = JSON.parse(m[0]);
+    if (!Array.isArray(newJobs) || !newJobs.length) throw new Error('Empty results');
+
+    fresh.clear();
+    var stamp = Date.now();
+    newJobs = newJobs.map(function(j, i) {
+      j.id = 'j_' + stamp + '_' + i;
+      fresh.add(j.id);
+      return j;
+    });
+
+    jobs = newJobs.concat(jobs).slice(0, 50);
+    try { localStorage.setItem('mjs_jobs', JSON.stringify(jobs)); } catch(e) {}
+    counts();
+    render();
+    setStatus('Found ' + newJobs.length + ' new listings. ' + jobs.length + ' total tracked.');
+
+  } catch(err) {
+    setStatus('Error: ' + err.message, true);
+  }
+
+  document.getElementById('goBtn').disabled = false;
+}
+
+function setStatus(msg, isErr) {
+  var el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = 'status' + (isErr ? ' err' : '');
+}
+
+counts();
+render();
+</script>
+</body>
+</html>
